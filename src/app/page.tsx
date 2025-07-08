@@ -336,9 +336,9 @@ export default function RoundedClipPathTool(): React.ReactElement {
     }
 
     function onTouchMove(e: TouchEvent) {
-      if (e.touches.length > 0) {
+      if (draggingIdx !== null && e.touches.length > 0) {
         updatePointPosition(e.touches[0].clientX, e.touches[0].clientY);
-        e.preventDefault();
+        e.preventDefault();  // Only prevent when dragging
       }
     }
 
