@@ -663,6 +663,7 @@ export default function RoundedClipPathTool(): React.ReactElement {
                 )}
               </button>
               
+              
               <button
                 onClick={copyToClipboard}
                 className="bg-gray-800 hover:bg-gray-700 cursor-pointer text-white rounded-md py-1 px-2 sm:px-3 text-xs sm:text-sm flex items-center"
