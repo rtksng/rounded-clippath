@@ -312,13 +312,14 @@ export default function RoundedClipPathTool(): React.ReactElement {
     return () => window.removeEventListener("resize", updateCanvasSize);
   }, []);
 
+  // Handle both mouse and touch events
   useEffect(() => {
-    function onMouseMove(e: MouseEvent) {
+    function updatePointPosition(clientX: number, clientY: number) {
       if (draggingIdx === null || !canvasRef.current) return;
       
       const rect = canvasRef.current.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / scale;
-      const y = (e.clientY - rect.top) / scale;
+      const x = (clientX - rect.left) / scale;
+      const y = (clientY - rect.top) / scale;
 
       setPoints((pts) => {
         const newPts = [...pts];
@@ -330,15 +331,35 @@ export default function RoundedClipPathTool(): React.ReactElement {
       });
     }
 
+    function onMouseMove(e: MouseEvent) {
+      updatePointPosition(e.clientX, e.clientY);
+    }
+
+    function onTouchMove(e: TouchEvent) {
+      if (e.touches.length > 0) {
+        updatePointPosition(e.touches[0].clientX, e.touches[0].clientY);
+        e.preventDefault();
+      }
+    }
+
     function onMouseUp() {
+      setDraggingIdx(null);
+    }
+
+    function onTouchEnd() {
       setDraggingIdx(null);
     }
 
     window.addEventListener("mousemove", onMouseMove);
     window.addEventListener("mouseup", onMouseUp);
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd);
+    
     return () => {
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
     };
   }, [draggingIdx, scale]);
 
@@ -382,6 +403,9 @@ export default function RoundedClipPathTool(): React.ReactElement {
           <p className="text-gray-600 mt-2 max-w-3xl mx-auto text-sm sm:text-base">
           Create & customize polygons with rounded corners. Choose shapes, set size, and drag points to edit.
           </p>
+          <div className="bg-indigo-100 text-indigo-700 rounded-lg py-2 px-4 mt-4 inline-block text-sm">
+            <span className="font-medium">Mobile Tip:</span> Touch and drag points to edit shape
+          </div>
         </header>
 
         <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6 mb-6">
@@ -570,9 +594,16 @@ export default function RoundedClipPathTool(): React.ReactElement {
                     strokeWidth={2}
                     style={{ cursor: "pointer" }}
                     onMouseDown={() => setDraggingIdx(i)}
+                    onTouchStart={(e) => {
+                      e.preventDefault();
+                      setDraggingIdx(i);
+                    }}
                   />
                 ))}
               </svg>
+            </div>
+            <div className="mt-2 text-xs text-gray-500 text-center">
+              Touch and drag points to edit shape
             </div>
           </div>
           
@@ -605,7 +636,7 @@ export default function RoundedClipPathTool(): React.ReactElement {
           <div className="relative">
             <div
               ref={codeRef}
-              className="bg-gray-900  text-gray-100 p-3 sm:p-4 rounded-lg font-mono text-xs sm:text-sm overflow-x-auto"
+              className="bg-gray-900 text-gray-100 p-3 sm:p-4 rounded-lg font-mono text-xs sm:text-sm overflow-x-auto"
             >
               {showFullCSS ? `clip-path: ${clipPathStr};` : `clip-path: ${truncatedClipPathStr};`}
             </div>
