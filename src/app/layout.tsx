@@ -58,7 +58,7 @@ export default function RootLayout({
   return (
     <html lang="en">
        <head>
-        <link rel="canonical" href="https://yourdomain.com" />
+        <link rel="canonical" href="https://roundclip.vercel.app" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#5b4de0" />
         <script
@@ -70,7 +70,7 @@ export default function RootLayout({
               name: "ClipPath Studio",
               description:
                 "Create and customize CSS clip-path shapes with rounded corners, draggable points, and live preview.",
-              url: "https://yourdomain.com",
+              url: "https://roundclip.vercel.app",
               applicationCategory: "DeveloperApplication",
               operatingSystem: "All",
               creator: {
